@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Carrot, Hamburger, List, UtensilsCrossed } from 'lucide-react';
+import { Carrot, ChevronRight, Hamburger, List, UtensilsCrossed } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import FoodSearchPopover from '@/components/FoodSearchPopover';
@@ -151,9 +151,11 @@ function SearchField({ label, browsePath, children }: { label: string; browsePat
       {browsePath && (
         <Link
           to={browsePath}
-          className='absolute right-0 top-0 text-xs text-primary underline-offset-4 hover:underline'
+          aria-label={`Browse all ${label.toLowerCase()}`}
+          className='absolute right-0 top-0 flex items-center text-xs font-medium text-primary underline-offset-4 hover:underline'
         >
           Browse all
+          <ChevronRight className='h-3.5 w-3.5' aria-hidden />
         </Link>
       )}
     </div>
