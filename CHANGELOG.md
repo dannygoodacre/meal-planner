@@ -4,18 +4,13 @@
 
 ### Added
 
-- Add a Home button to every page except Home (#21)
-
-- Page and filter the food, meal, and meal plan collections (#23)
-
-- Browse all food in a paginated table (#24)
-
-- Browse meals and meal plans in paginated tables (#25)
-
+- **Browse everything.** Follow "Browse all" from any section of the home page to see all of your food, meals, or meal plans, 20 to a page, with nutrition for each. Filter by name to narrow the list, and reloading or going back keeps your place.
+- **Edit and add from the list.** The pencil on any row opens it ready to edit. Food edits in a pop-up and the list updates when you save, while meals and plans open on their own page. Add new food, meals, or plans from the list too.
+- **Home button.** Every page now has a button back to the home page.
 
 ### Fixed
 
-- Match the reference quantity to the unit (#22)
+- **Measurements switch sensibly.** Changing a food between grams and pieces now swaps the default amount to match (100 g or 1 piece), but leaves an amount you've typed yourself alone.
 
 ## [0.2.0] - 2026-11-26
 
