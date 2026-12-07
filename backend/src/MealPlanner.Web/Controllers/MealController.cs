@@ -14,7 +14,7 @@ public sealed class MealController(ICommandHandler<AddMealCommand, Guid> addMeal
                                   IQueryHandler<GetMealQuery, MealResponse> getMeal,
                                   ICommandHandler<UpdateMealCommand> updateMeal,
                                   ICommandHandler<DeleteMealCommand> deleteMeal,
-                                  IQueryHandler<SearchMealQuery, SearchResponse<MealResponse>> searchMeal) : ControllerBase
+                                  IQueryHandler<ListMealsQuery, PagedResponse<MealResponse>> listMeals) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> AddMealAsync([FromBody] AddMealRequest request, CancellationToken cancellationToken)
@@ -52,9 +52,9 @@ public sealed class MealController(ICommandHandler<AddMealCommand, Guid> addMeal
     }
 
     [HttpGet]
-    public async Task<IActionResult> SearchAsync([FromQuery(Name = "q")] string searchTerm, CancellationToken cancellationToken)
+    public async Task<IActionResult> ListAsync([FromQuery(Name = "q")] string? searchTerm, int page = 1, int count = 20, CancellationToken cancellationToken = default)
     {
-        IResult<SearchResponse<MealResponse>> result = await searchMeal.HandleAsync(new SearchMealQuery(searchTerm), cancellationToken);
+        IResult<PagedResponse<MealResponse>> result = await listMeals.HandleAsync(new ListMealsQuery(searchTerm, page, count), cancellationToken);
 
         return result.ToHttpResponse();
     }
