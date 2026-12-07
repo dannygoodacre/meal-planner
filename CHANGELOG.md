@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0] - 2026-12-07
+
+### Added
+
+- Add a Home button to every page except Home (#21)
+
+- Page and filter the food, meal, and meal plan collections (#23)
+
+- Browse all food in a paginated table (#24)
+
+- Browse meals and meal plans in paginated tables (#25)
+
+
+### Fixed
+
+- Match the reference quantity to the unit (#22)
+
 ## [0.2.0] - 2026-11-26
 
 ### Added
