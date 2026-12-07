@@ -48,7 +48,11 @@ public abstract class RepositoryTestBase(PostgresFixture postgres) : Integration
         public async Task<PublicEntity?> GetWithTrackingAsync(Guid id, CancellationToken cancellationToken = default)
             => await inner.GetWithTrackingAsync(id, cancellationToken);
 
-        public async Task<List<PublicEntity>> SearchByNameAsync(string searchTerm, CancellationToken cancellationToken = default)
-            => [.. (await inner.SearchByNameAsync(searchTerm, cancellationToken)).Cast<PublicEntity>()];
+        public async Task<(List<PublicEntity> Items, int TotalCount)> GetPageAsync(string? searchTerm, int page, int count, CancellationToken cancellationToken = default)
+        {
+            var (items, totalCount) = await inner.GetPageAsync(searchTerm, page, count, cancellationToken);
+
+            return ([.. items.Cast<PublicEntity>()], totalCount);
+        }
     }
 }

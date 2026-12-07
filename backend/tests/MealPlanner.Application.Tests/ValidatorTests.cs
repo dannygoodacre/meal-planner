@@ -218,17 +218,48 @@ public sealed class PublicIdValidatorTests
 
 public sealed class SearchTermValidatorTests
 {
-    private static ValidationState Validate(string term)
+    private static ValidationState Validate(string? term)
     {
         var state = new ValidationState();
-        new SearchTermValidator<SearchFoodQuery>().Validate(new SearchFoodQuery(term), state);
+        new SearchTermValidator<ListFoodsQuery>().Validate(new ListFoodsQuery(term, 1, 20), state);
         return state;
     }
 
-    [Fact]
-    public void Validate_WhenTwoCharacters_HasError()
-        => Validate("ab").ShouldHaveErrorCode("SearchTerm", "MinimumLength");
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void Validate_WhenNullOrEmpty_HasNoErrors(string? term) => Validate(term).ShouldHaveNoErrors();
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("ab")]
+    public void Validate_WhenShorterThanThreeCharacters_HasError(string term)
+        => Validate(term).ShouldHaveErrorCode("SearchTerm", "MinimumLength");
 
     [Fact]
     public void Validate_WhenThreeCharacters_HasNoErrors() => Validate("abc").ShouldHaveNoErrors();
+}
+
+public sealed class PagedRequestValidatorTests
+{
+    private static ValidationState Validate(int page, int count)
+    {
+        var state = new ValidationState();
+        new PagedRequestValidator<ListFoodsQuery>().Validate(new ListFoodsQuery(null, page, count), state);
+        return state;
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(1, 100)]
+    public void Validate_WhenValid_HasNoErrors(int page, int count) => Validate(page, count).ShouldHaveNoErrors();
+
+    [Fact]
+    public void Validate_WhenPageIsZero_HasError() => Validate(0, 20).ShouldHaveErrorCode("Page", "Positive");
+
+    [Fact]
+    public void Validate_WhenCountIsZero_HasError() => Validate(1, 0).ShouldHaveErrorCode("Count", "Positive");
+
+    [Fact]
+    public void Validate_WhenCountIsOverOneHundred_HasError() => Validate(1, 101).ShouldHaveErrorCode("Count", "LessThanOrEqualTo");
 }

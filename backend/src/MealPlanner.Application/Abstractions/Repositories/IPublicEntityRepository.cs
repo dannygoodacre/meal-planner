@@ -16,5 +16,5 @@ public interface IPublicEntityRepository<TEntity> where TEntity : PublicEntity
 
     Task<TEntity?> GetWithTrackingAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<List<TEntity>> SearchByNameAsync(string searchTerm, CancellationToken cancellationToken = default);
+    Task<(List<TEntity> Items, int TotalCount)> GetPageAsync(string? searchTerm, int page, int count, CancellationToken cancellationToken = default);
 }

@@ -29,21 +29,8 @@ internal sealed class MealRepository(ApplicationContext context) : IMealReposito
         => Query(tracking: true)
             .SingleOrDefaultAsync(x => x.PublicId == id, cancellationToken);
 
-    public Task<List<Meal>> SearchByNameAsync(string searchTerm, CancellationToken cancellationToken = default)
-    {
-        var normalizedTerm = searchTerm.ToNormalizedString();
-
-        return Query()
-            .Where(x =>
-                x.NormalizedName.Contains(normalizedTerm)
-                || EF.Functions.TrigramsSimilarity(x.NormalizedName, normalizedTerm) > 0.2)
-            .OrderByDescending(x =>
-                x.NormalizedName.StartsWith(normalizedTerm)
-                    ? 1.0
-                    : EF.Functions.TrigramsSimilarity(x.NormalizedName, normalizedTerm))
-            .Take(10)
-            .ToListAsync(cancellationToken);
-    }
+    public Task<(List<Meal> Items, int TotalCount)> GetPageAsync(string? searchTerm, int page, int count, CancellationToken cancellationToken = default)
+        => Query().ToPageAsync(searchTerm, page, count, cancellationToken);
 
     private IQueryable<Meal> Query(bool tracking = false)
         => (tracking ? context.Meals.AsTracking() : context.Meals)
