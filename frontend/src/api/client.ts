@@ -1,3 +1,5 @@
+import type { ListParams } from '@/types';
+
 export class ApiError extends Error {
   status: number;
   details?: ValidationProblemDetails;
@@ -66,6 +68,10 @@ async function request<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: u
 
   return handleResponse<T>(res);
 }
+
+// Omits an empty `q`, so the API lists everything.
+export const listPath = (path: string, { q, page, count }: ListParams): string =>
+  `${path}?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page), count: String(count) })}`;
 
 export const get = <T>(path: string): Promise<T> => request<T>('GET', path);
 

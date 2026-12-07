@@ -16,10 +16,13 @@ import type { AddFoodRequest, Food } from '@/types';
 
 interface UpdateFoodProps {
   initialState: Food;
+  startEditable?: boolean;
+  onSaved?: () => void;
+  onCancel?: () => void;
 }
 
-export default function UpdateFood({ initialState }: UpdateFoodProps) {
-  const [isEditable, setIsEditable] = useState(false);
+export default function UpdateFood({ initialState, startEditable = false, onSaved, onCancel }: UpdateFoodProps) {
+  const [isEditable, setIsEditable] = useState(startEditable);
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [savedName, setSavedName] = useState(initialState.name);
 
@@ -40,6 +43,7 @@ export default function UpdateFood({ initialState }: UpdateFoodProps) {
           form.reset(payload);
           setSavedName(payload.name);
           toast.success('Food updated successfully!');
+          onSaved?.();
         },
         onError: showNameConflictOrToast(form.setError)
       }
@@ -49,6 +53,7 @@ export default function UpdateFood({ initialState }: UpdateFoodProps) {
   const handleCancel = () => {
     form.reset();
     setIsEditable(false);
+    onCancel?.();
   };
 
   return (
