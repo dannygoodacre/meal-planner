@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: deploy-dev
@@ -41,11 +42,13 @@ jobs:
           tags: type=raw,value=dev-${{ github.sha }}
       - id: version
         run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            echo "value=0.0.0-pr.$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=0.0.0-main.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-          fi
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) value="0.0.0-pr.$PR_NUMBER" ;;
+            # Pre-release identifiers allow only letters, digits, and hyphens, so feat/x becomes feat-x.
+            workflow_dispatch) value="0.0.0-$(printf '%s' "$GITHUB_REF_NAME" | tr -c '0-9A-Za-z-' '-').${GITHUB_SHA::7}" ;;
+            *) value="0.0.0-main.${GITHUB_SHA::7}" ;;
+          esac
+          echo "value=$value" >> "$GITHUB_OUTPUT"
         env:
           PR_NUMBER: ${{ github.event.number }}
       - uses: docker/build-push-action@v7
