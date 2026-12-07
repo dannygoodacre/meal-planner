@@ -6,7 +6,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { MIN_SEARCH_LENGTH } from '@/schema';
 
 import type { ListParams, PagedResponse } from '@/types';
-import type { QueryKey } from '@tanstack/react-query';
+import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
 
 const PAGE_SIZE = 20;
 
@@ -18,7 +18,18 @@ interface ListQuery<T> {
 /**
  * Pages through a list, keeping the name filter and page in the URL (`?q=ban&page=2`) so reloads and Back keep the user's place.
  */
-export function useBrowse<T>({ queryKey, queryFn }: ListQuery<T>) {
+export interface Browse<T> {
+  filter: string;
+  setFilter: (value: string) => void;
+  // The filter actually sent: empty below the minimum length.
+  q: string;
+  page: number;
+  pageCount: number;
+  setPage: (value: number) => void;
+  query: UseQueryResult<PagedResponse<T>>;
+}
+
+export function useBrowse<T>({ queryKey, queryFn }: ListQuery<T>): Browse<T> {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filter = searchParams.get('q') ?? '';

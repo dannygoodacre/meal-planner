@@ -70,7 +70,7 @@ export default function HomePage() {
           <SectionDivider label='Search existing' />
 
           <div className='space-y-4'>
-            <SearchField label='Meal Plans'>
+            <SearchField label='Meal Plans' browsePath='/mealplans'>
               <MealPlanSearchPopover
                 value={planSearchTerm}
                 onValueChange={setPlanSearchTerm}
@@ -78,7 +78,7 @@ export default function HomePage() {
               />
             </SearchField>
 
-            <SearchField label='Meals'>
+            <SearchField label='Meals' browsePath='/meals'>
               <MealSearchPopover
                 value={mealSearchTerm}
                 onValueChange={setMealSearchTerm}
