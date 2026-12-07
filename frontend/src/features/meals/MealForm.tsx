@@ -28,12 +28,15 @@ import type { AddMealRequest, Meal, MealFormData, MealFormResult } from '@/types
 
 interface MealFormProps {
   initialState?: Meal;
+  startEditable?: boolean;
+  // Called after a successful update or a cancel.
+  onEditEnd?: () => void;
 }
 
-export default function MealForm({ initialState }: MealFormProps) {
+export default function MealForm({ initialState, startEditable = false, onEditEnd }: MealFormProps) {
   const isNew = !initialState;
 
-  const [isEditable, setIsEditable] = useState(isNew);
+  const [isEditable, setIsEditable] = useState(isNew || startEditable);
   const [isDuplicate, setIsDuplicate] = useState(false);
 
   const create = useInvalidatingMutation(addMeal, [queryKeys.meal.all]);
@@ -87,6 +90,8 @@ export default function MealForm({ initialState }: MealFormProps) {
           form.reset(formData);
 
           toast.success('Meal updated');
+
+          onEditEnd?.();
         },
         onError
       }
@@ -96,6 +101,7 @@ export default function MealForm({ initialState }: MealFormProps) {
   const handleCancel = () => {
     form.reset();
     setIsEditable(false);
+    onEditEnd?.();
   };
 
   return (

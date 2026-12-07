@@ -28,12 +28,15 @@ import type { MealPlan, MealPlanFormData, MealPlanFormResult, UpdateMealPlanRequ
 
 interface MealPlanFormProps {
   initialState?: MealPlan;
+  startEditable?: boolean;
+  // Called after a successful update or a cancel.
+  onEditEnd?: () => void;
 }
 
-export default function MealPlanForm({ initialState }: MealPlanFormProps) {
+export default function MealPlanForm({ initialState, startEditable = false, onEditEnd }: MealPlanFormProps) {
   const isNew = !initialState;
 
-  const [isEditable, setIsEditable] = useState(isNew);
+  const [isEditable, setIsEditable] = useState(isNew || startEditable);
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
 
@@ -107,6 +110,8 @@ export default function MealPlanForm({ initialState }: MealPlanFormProps) {
           form.reset(formData);
 
           toast.success('Meal plan updated');
+
+          onEditEnd?.();
         },
         onError
       }
@@ -116,6 +121,7 @@ export default function MealPlanForm({ initialState }: MealPlanFormProps) {
   const handleCancel = () => {
     form.reset();
     setIsEditable(false);
+    onEditEnd?.();
   };
 
   return (

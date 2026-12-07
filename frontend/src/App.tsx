@@ -7,6 +7,8 @@ import AddNewFoodPage from '@/pages/AddNewFood';
 import AddNewMealPage from '@/pages/AddNewMeal';
 import AddNewMealPlanPage from '@/pages/AddNewMealPlan';
 import BrowseFoodPage from '@/pages/BrowseFood';
+import BrowseMealPlansPage from '@/pages/BrowseMealPlans';
+import BrowseMealsPage from '@/pages/BrowseMeals';
 import HomePage from '@/pages/Home';
 import Layout from '@/pages/Layout';
 import NotFoundPage from '@/pages/NotFound';
@@ -31,6 +33,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path='/' element={<HomePage />} />
+            <Route path='/mealplans' element={<BrowseMealPlansPage />} />
+            <Route path='/meals' element={<BrowseMealsPage />} />
             <Route path='/mealplan/:id' element={<ViewMealPlanPage />} />
             <Route path='/mealplan/new' element={<AddNewMealPlanPage />} />
             <Route path='/food' element={<BrowseFoodPage />} />
