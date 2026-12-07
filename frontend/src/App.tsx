@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import AddNewFoodPage from '@/pages/AddNewFood';
 import AddNewMealPage from '@/pages/AddNewMeal';
 import AddNewMealPlanPage from '@/pages/AddNewMealPlan';
+import BrowseFoodPage from '@/pages/BrowseFood';
 import HomePage from '@/pages/Home';
 import Layout from '@/pages/Layout';
 import NotFoundPage from '@/pages/NotFound';
@@ -32,6 +33,7 @@ export default function App() {
             <Route path='/' element={<HomePage />} />
             <Route path='/mealplan/:id' element={<ViewMealPlanPage />} />
             <Route path='/mealplan/new' element={<AddNewMealPlanPage />} />
+            <Route path='/food' element={<BrowseFoodPage />} />
             <Route path='/food/new' element={<AddNewFoodPage />} />
             <Route path='/food/:id' element={<UpdateFoodPage />} />
             <Route path='/meal/new' element={<AddNewMealPage />} />

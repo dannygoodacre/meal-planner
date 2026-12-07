@@ -19,10 +19,16 @@ export interface SearchableItem {
   name: string;
 }
 
-export interface SearchResponse<TResponse> {
-  query: string;
-  count: number;
+export interface PagedResponse<TResponse> {
   items: TResponse[];
+  page: number;
+  totalCount: number;
+}
+
+export interface ListParams {
+  q?: string;
+  page: number;
+  count: number;
 }
 
 export type AddFoodRequest = z.infer<typeof AddFoodRequestSchema>;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Carrot, Hamburger, List, UtensilsCrossed } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import FoodSearchPopover from '@/components/FoodSearchPopover';
 import { Button } from '@/components/ui/button';
@@ -87,7 +87,7 @@ export default function HomePage() {
               />
             </SearchField>
 
-            <SearchField label='Food'>
+            <SearchField label='Food' browsePath='/food'>
               <FoodSearchPopover
                 value={foodSearchTerm}
                 onValueChange={setFoodSearchTerm}
@@ -139,11 +139,23 @@ function SectionDivider({ label }: { label: string }) {
   );
 }
 
-function SearchField({ label, children }: { label: string; children: ReactNode }) {
+function SearchField({ label, browsePath, children }: { label: string; browsePath?: string; children: ReactNode }) {
   return (
-    <label className='block space-y-1.5'>
-      <span className='text-xs font-bold uppercase tracking-wider text-muted-foreground'>{label}</span>
-      {children}
-    </label>
+    <div className='relative'>
+      <label className='block space-y-1.5'>
+        <span className='text-xs font-bold uppercase tracking-wider text-muted-foreground'>{label}</span>
+        {children}
+      </label>
+
+      {/* Outside the label, so clicking it doesn't focus the search input. */}
+      {browsePath && (
+        <Link
+          to={browsePath}
+          className='absolute right-0 top-0 text-xs text-primary underline-offset-4 hover:underline'
+        >
+          Browse all
+        </Link>
+      )}
+    </div>
   );
 }
