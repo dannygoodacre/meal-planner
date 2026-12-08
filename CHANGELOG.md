@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1] - 2026-12-08
+
+### Fixed
+
+- Align ingredient macros with the table headers (#35)
+
 ## [0.4.0] - 2026-12-08
 
 ### Added
