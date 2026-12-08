@@ -60,7 +60,8 @@ export default function MealPlanForm({ initialState, startEditable = false, onEd
   const {
     fields: meals,
     append: appendMeal,
-    remove: removeMeal
+    remove: removeMeal,
+    move: moveMeal
   } = useFieldArray({
     control: form.control,
     name: 'meals'
@@ -182,11 +183,11 @@ export default function MealPlanForm({ initialState, startEditable = false, onEd
                 <TableRow>
                   <TableHead className='w-[6%]' />
 
-                  <TableHead className='text-xs w-[30%]'>Meal</TableHead>
+                  <TableHead className='text-xs w-[24%]'>Meal</TableHead>
 
                   <MacroHeaderCells />
 
-                  <TableHead className='w-[6%]' />
+                  <TableHead className='w-[12%]' />
                 </TableRow>
               </TableHeader>
 
@@ -209,6 +210,12 @@ export default function MealPlanForm({ initialState, startEditable = false, onEd
                       onToggleExpand={() => setRowExpandedState(mealField.id, !isExpanded)}
                       onForceExpand={() => setRowExpandedState(mealField.id, true)}
                       onDeleteMeal={() => removeMeal(index)}
+                      move={{
+                        canMoveUp: index > 0,
+                        canMoveDown: index < meals.length - 1,
+                        onMoveUp: () => moveMeal(index, index - 1),
+                        onMoveDown: () => moveMeal(index, index + 1)
+                      }}
                     />
                   );
                 })}

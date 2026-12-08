@@ -33,6 +33,55 @@ public sealed class UpdateMealPipelineTests(PostgresFixture postgres) : Pipeline
     }
 
     [Fact]
+    public async Task HandleAsync_WhenIngredientsAreOnlyReordered_PersistsTheNewOrder()
+    {
+        // Arrange
+        Guid flour = await Host.SeedFoodAsync("Flour");
+        Guid water = await Host.SeedFoodAsync("Water");
+        Guid salt = await Host.SeedFoodAsync("Salt");
+
+        Guid id = await Host.SeedMealAsync("Dough", (flour, 500), (water, 300), (salt, 10));
+
+        // Act
+        IResult result = await SendAsync(new UpdateMealCommand
+        {
+            Id = id,
+            Name = "Dough",
+            Ingredients = [new(salt, 10), new(water, 300), new(flour, 500)]
+        });
+
+        // Assert
+        result.ShouldBeSuccess();
+
+        Assert.Equal([salt, water, flour], (await GetMealAsync(id)).Ingredients.Select(x => x.Food.Id));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenIngredientsAreAddedRemovedAndReordered_KeepsTheRequestedOrder()
+    {
+        // Arrange
+        Guid flour = await Host.SeedFoodAsync("Flour");
+        Guid water = await Host.SeedFoodAsync("Water");
+        Guid salt = await Host.SeedFoodAsync("Salt");
+        Guid yeast = await Host.SeedFoodAsync("Yeast");
+
+        Guid id = await Host.SeedMealAsync("Dough", (flour, 500), (water, 300), (salt, 10));
+
+        // Act: remove water, insert yeast in the middle, and swap the ends
+        IResult result = await SendAsync(new UpdateMealCommand
+        {
+            Id = id,
+            Name = "Dough",
+            Ingredients = [new(salt, 10), new(yeast, 7), new(flour, 500)]
+        });
+
+        // Assert
+        result.ShouldBeSuccess();
+
+        Assert.Equal([salt, yeast, flour], (await GetMealAsync(id)).Ingredients.Select(x => x.Food.Id));
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenMealDoesNotExist_ReturnsNotFound()
     {
         // Arrange

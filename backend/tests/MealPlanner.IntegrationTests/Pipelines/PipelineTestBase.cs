@@ -2,6 +2,9 @@ using DannyGoodacre.Cqrs;
 using MealPlanner.Application.Entities;
 using MealPlanner.Application.Enums;
 using MealPlanner.Application.Foods;
+using MealPlanner.Application.MealPlans;
+using MealPlanner.Application.Meals;
+using MealPlanner.Application.Models;
 using MealPlanner.Data;
 using MealPlanner.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +30,12 @@ public abstract class PipelineTestBase(PostgresFixture postgres) : IntegrationTe
     /// </summary>
     protected Task<T> ReadAsync<T>(Func<ApplicationContext, Task<T>> read)
         => Host.InScopeAsync(sp => read(sp.GetRequiredService<ApplicationContext>()));
+
+    protected async Task<MealResponse> GetMealAsync(Guid id)
+        => (await QueryAsync<GetMealQuery, MealResponse>(new GetMealQuery(id))).ShouldBeSuccess();
+
+    protected async Task<MealPlanResponse> GetMealPlanAsync(Guid id)
+        => (await QueryAsync<GetMealPlanQuery, MealPlanResponse>(new GetMealPlanQuery(id))).ShouldBeSuccess();
 
     protected Task<int> CountFoodsAsync() => ReadAsync(c => c.Foods.CountAsync(Ct));
 

@@ -81,6 +81,54 @@ public sealed class UpdateMealPlanPipelineTests(PostgresFixture postgres) : Pipe
     }
 
     [Fact]
+    public async Task HandleAsync_WhenMealsAreOnlyReordered_PersistsTheNewOrder()
+    {
+        // Arrange
+        var seeded = await SeedPlanAsync();
+
+        // Act
+        IResult result = await SendAsync(new UpdateMealPlanCommand
+        {
+            Id = _planId,
+            Name = "Week 1",
+            Meals =
+            [
+                new UpdateMealPlanMealRequest { Id = seeded[1].Id, Name = "Dinner", Ingredients = [new(_flour, 500), new(_egg, 3)] },
+                new UpdateMealPlanMealRequest { Id = seeded[0].Id, Name = "Breakfast", Ingredients = [new(_egg, 2)] }
+            ]
+        });
+
+        // Assert
+        result.ShouldBeSuccess();
+
+        Assert.Equal([seeded[1].Id, seeded[0].Id], (await GetMealPlanAsync(_planId)).Meals.Select(x => x.Id));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenAMealsIngredientsAreOnlyReordered_PersistsTheNewOrder()
+    {
+        // Arrange
+        var seeded = await SeedPlanAsync();
+
+        // Act
+        IResult result = await SendAsync(new UpdateMealPlanCommand
+        {
+            Id = _planId,
+            Name = "Week 1",
+            Meals =
+            [
+                new UpdateMealPlanMealRequest { Id = seeded[0].Id, Name = "Breakfast", Ingredients = [new(_egg, 2)] },
+                new UpdateMealPlanMealRequest { Id = seeded[1].Id, Name = "Dinner", Ingredients = [new(_egg, 3), new(_flour, 500)] }
+            ]
+        });
+
+        // Assert
+        result.ShouldBeSuccess();
+
+        Assert.Equal([_egg, _flour], (await GetMealPlanAsync(_planId)).Meals[1].Ingredients.Select(x => x.Food.Id));
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenMealIsLeftOut_RemovesIt()
     {
         // Arrange

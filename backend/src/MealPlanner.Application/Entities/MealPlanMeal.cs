@@ -4,20 +4,23 @@ public sealed class MealPlanMeal : PublicEntity
 {
     public int MealPlanId { get; init; }
 
+    public int Position { get; set; }
+
     public MealPlan MealPlan { get; init; } = null!;
 
     public ICollection<MealPlanIngredient> Ingredients { get; init; } = [];
 
-    public static MealPlanMeal Create(string name, IEnumerable<MealPlanIngredient> ingredients)
+    public static MealPlanMeal Create(string name, int position, IEnumerable<MealPlanIngredient> ingredients)
         => new()
         {
             PublicId = Guid.NewGuid(),
             Name = name,
+            Position = position,
             Ingredients = [.. ingredients]
         };
 
     /// <summary>
-    /// Reconcile the ingredients by food: update quantities, remove missing and add new.
+    /// Reconcile the ingredients by food: update quantities and positions, remove missing and add new.
     /// </summary>
     public void SetIngredients(IEnumerable<MealPlanIngredient> ingredients)
     {
@@ -28,6 +31,7 @@ public sealed class MealPlanMeal : PublicEntity
             if (incoming.Remove(existing.FoodId, out MealPlanIngredient? match))
             {
                 existing.Quantity = match.Quantity;
+                existing.Position = match.Position;
             }
             else
             {

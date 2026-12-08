@@ -43,10 +43,11 @@ internal sealed class AddMealPlan(IFoodRepository foodRepository, IMealPlanRepos
             Meals =
             [
                 .. command.Meals
-                    .Select(x => MealPlanMeal.Create(x.Name, x.Ingredients.Select(y => new MealPlanIngredient
+                    .Select((x, i) => MealPlanMeal.Create(x.Name, i, x.Ingredients.Select((y, j) => new MealPlanIngredient
                     {
                         FoodId = foodIdMap[y.FoodId],
-                        Quantity = y.Quantity
+                        Quantity = y.Quantity,
+                        Position = j
                     })))
             ]
         });

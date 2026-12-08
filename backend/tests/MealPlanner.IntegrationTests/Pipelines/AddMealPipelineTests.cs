@@ -26,6 +26,21 @@ public sealed class AddMealPipelineTests(PostgresFixture postgres) : PipelineTes
     }
 
     [Fact]
+    public async Task HandleAsync_KeepsIngredientsInRequestOrder()
+    {
+        // Arrange: an order that is neither food-ID nor alphabetical
+        Guid flour = await Host.SeedFoodAsync("Flour");
+        Guid water = await Host.SeedFoodAsync("Water");
+        Guid salt = await Host.SeedFoodAsync("Salt");
+
+        // Act
+        Guid id = (await AddAsync(new AddMealCommand { Name = "Dough", Ingredients = [new(salt, 10), new(flour, 500), new(water, 300)] })).ShouldBeSuccess();
+
+        // Assert
+        Assert.Equal([salt, flour, water], (await GetMealAsync(id)).Ingredients.Select(x => x.Food.Id));
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenFoodDoesNotExist_ReturnsDomainErrorListingTheId()
     {
         // Arrange

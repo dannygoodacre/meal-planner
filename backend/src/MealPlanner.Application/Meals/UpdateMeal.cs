@@ -43,14 +43,17 @@ internal sealed class UpdateMeal(IFoodRepository foodRepository, IMealRepository
             return new DomainError($"The following foods are missing: {string.Join(", ", missingFoodIds)}.");
         }
 
-        Dictionary<int, int> incoming = command.Ingredients.ToDictionary(x => foodIdMap[x.FoodId], x => x.Quantity);
+        Dictionary<int, (int Quantity, int Position)> incoming = command.Ingredients
+            .Select((x, i) => (FoodId: foodIdMap[x.FoodId], x.Quantity, Position: i))
+            .ToDictionary(x => x.FoodId, x => (x.Quantity, x.Position));
 
         // ToList: removing from the collection being enumerated throws.
         foreach (Ingredient existing in meal.Ingredients.ToList())
         {
-            if (incoming.Remove(existing.FoodId, out var quantity))
+            if (incoming.Remove(existing.FoodId, out var match))
             {
-                existing.Quantity = quantity;
+                existing.Quantity = match.Quantity;
+                existing.Position = match.Position;
             }
             else
             {
@@ -58,9 +61,9 @@ internal sealed class UpdateMeal(IFoodRepository foodRepository, IMealRepository
             }
         }
 
-        foreach (var (foodId, quantity) in incoming)
+        foreach (var (foodId, (quantity, position)) in incoming)
         {
-            meal.Ingredients.Add(new Ingredient { FoodId = foodId, Quantity = quantity });
+            meal.Ingredients.Add(new Ingredient { FoodId = foodId, Quantity = quantity, Position = position });
         }
 
         meal.Name = command.Name;

@@ -54,7 +54,7 @@ internal static class ResponseExtensions
             {
                 Id = meal.PublicId,
                 Name = meal.Name,
-                Ingredients = [.. meal.Ingredients.Select(x => x.ToResponse())]
+                Ingredients = [.. meal.Ingredients.OrderBy(x => x.Position).Select(x => x.ToResponse())]
             };
     }
 
@@ -65,7 +65,7 @@ internal static class ResponseExtensions
             {
                 Id = meal.PublicId,
                 Name = meal.Name,
-                Ingredients = [.. meal.Ingredients.Select(x => x.ToResponse())]
+                Ingredients = [.. meal.Ingredients.OrderBy(x => x.Position).Select(x => x.ToResponse())]
             };
     }
 
@@ -76,7 +76,7 @@ internal static class ResponseExtensions
             {
                 Id = mealPlan.PublicId,
                 Name = mealPlan.Name,
-                Meals = [.. mealPlan.Meals.Select(x => x.ToResponse())]
+                Meals = [.. mealPlan.Meals.OrderBy(x => x.Position).Select(x => x.ToResponse())]
             };
     }
 }

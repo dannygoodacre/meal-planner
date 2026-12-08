@@ -3,21 +3,24 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import FoodSearchPopover from '@/components/FoodSearchPopover';
 import { MacroCells } from '@/components/MacroColumns';
+import MoveButtons from '@/components/MoveButtons';
 import NumberInput from '@/components/NumberInput';
 import RemoveButton from '@/components/RemoveButton';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { defaultQuantity, ingredientMacros, unitLabel } from '@/macros';
 
+import type { MoveButtonsProps } from '@/components/MoveButtons';
 import type { Food, IngredientFormData } from '@/types';
 
 interface IngredientRowProps {
   name: `ingredients.${number}` | `meals.${number}.ingredients.${number}`;
   isEditable: boolean;
   onRemove: () => void;
+  move?: MoveButtonsProps;
 }
 
-export default function IngredientRow({ name, isEditable, onRemove }: IngredientRowProps) {
+export default function IngredientRow({ name, isEditable, onRemove, move }: IngredientRowProps) {
   const { control, setValue } = useFormContext();
 
   const ingredient: IngredientFormData = useWatch({ control, name }) ?? { food: null, quantity: 0 };
@@ -52,7 +55,9 @@ export default function IngredientRow({ name, isEditable, onRemove }: Ingredient
 
   return (
     <TableRow className='h-8'>
-      <TableCell className='w-[6%]' />
+      <TableCell className='py-1 w-[6%]'>
+        {isEditable && move && <MoveButtons label={ingredient.food?.name ?? 'ingredient'} {...move} />}
+      </TableCell>
 
       <TableCell className='py-2 font-medium w-[24%]'>
         {isEditable ? (

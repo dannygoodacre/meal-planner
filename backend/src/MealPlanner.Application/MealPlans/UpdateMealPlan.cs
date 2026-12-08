@@ -50,21 +50,23 @@ internal sealed class UpdateMealPlan(IFoodRepository foodRepository, IMealPlanRe
 
         List<Guid> missingMealIds = [];
 
-        foreach (UpdateMealPlanMealRequest incoming in command.Meals)
+        foreach (var (incoming, position) in command.Meals.Select((x, i) => (x, i)))
         {
-            IEnumerable<MealPlanIngredient> ingredients = incoming.Ingredients.Select(x => new MealPlanIngredient
+            IEnumerable<MealPlanIngredient> ingredients = incoming.Ingredients.Select((x, i) => new MealPlanIngredient
             {
                 FoodId = foodIdMap[x.FoodId],
-                Quantity = x.Quantity
+                Quantity = x.Quantity,
+                Position = i
             });
 
             if (incoming.Id is not { } id || id == Guid.Empty)
             {
-                mealPlan.Meals.Add(MealPlanMeal.Create(incoming.Name, ingredients));
+                mealPlan.Meals.Add(MealPlanMeal.Create(incoming.Name, position, ingredients));
             }
             else if (unmatchedMeals.Remove(id, out MealPlanMeal? existing))
             {
                 existing.Name = incoming.Name;
+                existing.Position = position;
 
                 existing.SetIngredients(ingredients);
             }
