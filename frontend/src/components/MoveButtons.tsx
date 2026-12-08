@@ -12,7 +12,6 @@ export interface MoveButtonsProps {
 }
 
 interface Props extends MoveButtonsProps {
-  // Names the item in the accessible labels, e.g. "Move Oats up".
   label: string;
 }
 
