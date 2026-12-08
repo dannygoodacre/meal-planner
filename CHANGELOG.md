@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Align ingredient macros with the table headers (#35)
+- **Ingredient nutrition lines up in meal plans.** When you view or edit a plan, each ingredient's nutrition now sits under the right column heading instead of one column to the right.
 
 ## [0.4.0] - 2026-12-08
 
