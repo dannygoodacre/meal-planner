@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from 'next-themes';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 import { ApiError } from '@/api/client';
@@ -26,26 +27,28 @@ const queryClient = new QueryClient({
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Toaster richColors closeButton position='bottom-center' />
+    <ThemeProvider attribute='class' defaultTheme='system' enableSystem>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Toaster richColors closeButton position='bottom-center' />
 
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path='/' element={<HomePage />} />
-            <Route path='/mealplans' element={<BrowseMealPlansPage />} />
-            <Route path='/meals' element={<BrowseMealsPage />} />
-            <Route path='/mealplan/:id' element={<ViewMealPlanPage />} />
-            <Route path='/mealplan/new' element={<AddNewMealPlanPage />} />
-            <Route path='/food' element={<BrowseFoodPage />} />
-            <Route path='/food/new' element={<AddNewFoodPage />} />
-            <Route path='/food/:id' element={<UpdateFoodPage />} />
-            <Route path='/meal/new' element={<AddNewMealPage />} />
-            <Route path='/meal/:id' element={<ViewMealPage />} />
-            <Route path='*' element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </QueryClientProvider>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path='/' element={<HomePage />} />
+              <Route path='/mealplans' element={<BrowseMealPlansPage />} />
+              <Route path='/meals' element={<BrowseMealsPage />} />
+              <Route path='/mealplan/:id' element={<ViewMealPlanPage />} />
+              <Route path='/mealplan/new' element={<AddNewMealPlanPage />} />
+              <Route path='/food' element={<BrowseFoodPage />} />
+              <Route path='/food/new' element={<AddNewFoodPage />} />
+              <Route path='/food/:id' element={<UpdateFoodPage />} />
+              <Route path='/meal/new' element={<AddNewMealPage />} />
+              <Route path='/meal/:id' element={<ViewMealPage />} />
+              <Route path='*' element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
