@@ -96,7 +96,7 @@ public sealed class ResponseExtensionsTests
     public void MealPlanMeal_MapsIdNameAndIngredients()
     {
         Food food = Food();
-        MealPlanMeal meal = MealPlanMeal.Create("Lunch", [new MealPlanIngredient { Quantity = 50, Food = food }]);
+        MealPlanMeal meal = MealPlanMeal.Create("Lunch", 0, [new MealPlanIngredient { Quantity = 50, Food = food }]);
 
         MealResponse response = meal.ToResponse();
 
@@ -111,7 +111,7 @@ public sealed class ResponseExtensionsTests
     public void MealPlan_MapsIdNameAndMeals()
     {
         Food food = Food();
-        MealPlanMeal meal = MealPlanMeal.Create("Lunch", [new MealPlanIngredient { Quantity = 50, Food = food }]);
+        MealPlanMeal meal = MealPlanMeal.Create("Lunch", 0, [new MealPlanIngredient { Quantity = 50, Food = food }]);
         MealPlan plan = new() { PublicId = Guid.NewGuid(), Name = "Week 1", Meals = [meal] };
 
         MealPlanResponse response = plan.ToResponse();

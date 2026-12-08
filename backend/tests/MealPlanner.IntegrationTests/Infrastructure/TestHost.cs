@@ -106,7 +106,7 @@ internal sealed class TestHost : IAsyncDisposable
             PublicId = Guid.NewGuid(),
             Name = name,
             Ingredients =
-                [.. ingredients.Select(x => new Ingredient { FoodId = foodIds[x.FoodId], Quantity = x.Quantity })]
+                [.. ingredients.Select((x, i) => new Ingredient { FoodId = foodIds[x.FoodId], Quantity = x.Quantity, Position = i })]
         };
 
         context.Meals.Add(meal);
@@ -145,14 +145,15 @@ internal sealed class TestHost : IAsyncDisposable
             Name = name,
             Meals =
             [
-                .. resolved.Select(meal => new MealPlanMeal
+                .. resolved.Select((meal, i) => new MealPlanMeal
                 {
                     PublicId = Guid.NewGuid(),
                     Name = meal.Name,
+                    Position = i,
                     Ingredients =
                     [
                         .. meal.Ingredients
-                            .Select(x => new MealPlanIngredient { FoodId = foodIds[x.FoodId], Quantity = x.Quantity })
+                            .Select((x, j) => new MealPlanIngredient { FoodId = foodIds[x.FoodId], Quantity = x.Quantity, Position = j })
                     ]
                 })
             ]

@@ -56,7 +56,7 @@ export default function MealForm({ initialState, startEditable = false, onEditEn
       : { name: '', ingredients: [{ food: null, quantity: 0 }] }
   });
 
-  const { fields, append, remove } = useFieldArray({ control: form.control, name: 'ingredients' });
+  const { fields, append, remove, move } = useFieldArray({ control: form.control, name: 'ingredients' });
 
   const ingredients = useWatch({ control: form.control, name: 'ingredients' }) || [];
   const mealName = useWatch({ control: form.control, name: 'name' }) || '';
@@ -170,6 +170,12 @@ export default function MealForm({ initialState, startEditable = false, onEditEn
                     name={`ingredients.${index}`}
                     isEditable={isEditable}
                     onRemove={() => remove(index)}
+                    move={{
+                      canMoveUp: index > 0,
+                      canMoveDown: index < fields.length - 1,
+                      onMoveUp: () => move(index, index - 1),
+                      onMoveDown: () => move(index, index + 1)
+                    }}
                   />
                 ))}
               </TableBody>

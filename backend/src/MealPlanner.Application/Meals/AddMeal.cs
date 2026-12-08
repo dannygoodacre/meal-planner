@@ -40,7 +40,7 @@ internal sealed class AddMeal(IFoodRepository foodRepository, IMealRepository me
             Ingredients =
             [
                 .. command.Ingredients
-                    .Select(x => new Ingredient { FoodId = foodIdMap[x.FoodId], Quantity = x.Quantity })
+                    .Select((x, i) => new Ingredient { FoodId = foodIdMap[x.FoodId], Quantity = x.Quantity, Position = i })
             ]
         });
 

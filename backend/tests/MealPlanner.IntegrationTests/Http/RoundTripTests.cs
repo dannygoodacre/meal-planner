@@ -52,12 +52,12 @@ public sealed class RoundTripTests(PostgresFixture postgres) : HttpTestBase(post
         Assert.Equal([(flour, 500)], meal.Ingredients.Select(x => (x.Food.Id, x.Quantity)));
 
         // Update
-        var update = new UpdateMealRequest { Name = "Bread", Ingredients = [new(flour, 400), new(water, 300)] };
+        var update = new UpdateMealRequest { Name = "Bread", Ingredients = [new(water, 300), new(flour, 400)] };
         Assert.Equal(HttpStatusCode.NoContent, (await PutAsync(uri, update)).StatusCode);
 
         meal = await GetOkAsync<MealResponse>(uri);
         Assert.Equal("Bread", meal.Name);
-        Assert.Equal([(flour, 400), (water, 300)], meal.Ingredients.Select(x => (x.Food.Id, x.Quantity)).OrderByDescending(x => x.Quantity));
+        Assert.Equal([(water, 300), (flour, 400)], meal.Ingredients.Select(x => (x.Food.Id, x.Quantity)));
 
         // Delete
         await DeleteAndAssertGoneAsync(uri);

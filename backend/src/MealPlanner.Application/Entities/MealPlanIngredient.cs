@@ -8,6 +8,8 @@ public sealed class MealPlanIngredient
 
     public int Quantity { get; set; }
 
+    public int Position { get; set; }
+
     public Food Food { get; init; } = null!;
 
     public MealPlanMeal MealPlanMeal { get; init; } = null!;

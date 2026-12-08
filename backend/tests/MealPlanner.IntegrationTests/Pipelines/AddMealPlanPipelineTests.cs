@@ -40,6 +40,33 @@ public sealed class AddMealPlanPipelineTests(PostgresFixture postgres) : Pipelin
     }
 
     [Fact]
+    public async Task HandleAsync_KeepsMealsAndIngredientsInRequestOrder()
+    {
+        // Arrange
+        Guid flour = await Host.SeedFoodAsync("Flour");
+        Guid egg = await Host.SeedFoodAsync("Egg");
+
+        var command = new AddMealPlanCommand
+        {
+            Name = "Week 1",
+            Meals =
+            [
+                new AddMealPlanMealRequest { Name = "Dinner", Ingredients = [new(egg, 3), new(flour, 500)] },
+                new AddMealPlanMealRequest { Name = "Breakfast", Ingredients = [new(egg, 2)] }
+            ]
+        };
+
+        // Act
+        Guid id = (await AddAsync(command)).ShouldBeSuccess();
+
+        // Assert
+        MealPlanResponse plan = await GetMealPlanAsync(id);
+
+        Assert.Equal(["Dinner", "Breakfast"], plan.Meals.Select(x => x.Name));
+        Assert.Equal([egg, flour], plan.Meals[0].Ingredients.Select(x => x.Food.Id));
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenFoodDoesNotExist_ReturnsDomainErrorListingTheId()
     {
         // Arrange

@@ -4,6 +4,7 @@ import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import AddRowButton from '@/components/AddRowButton';
 import FormArrayMessage from '@/components/FormArrayMessage';
 import { MacroCells } from '@/components/MacroColumns';
+import MoveButtons from '@/components/MoveButtons';
 import RemoveButton from '@/components/RemoveButton';
 import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
@@ -12,6 +13,7 @@ import MealSearchPopover from '@/features/meals/MealSearchPopover';
 import { calculateMealMacros } from '@/macros';
 import { cn } from '@/utils';
 
+import type { MoveButtonsProps } from '@/components/MoveButtons';
 import type { MealPlanFormData } from '@/types';
 import type { Control } from 'react-hook-form';
 
@@ -24,6 +26,7 @@ interface MealRowProps {
   onToggleExpand: () => void;
   onForceExpand: () => void;
   onDeleteMeal: () => void;
+  move: MoveButtonsProps;
 }
 
 export default function MealRow({
@@ -34,13 +37,15 @@ export default function MealRow({
   isExpanded,
   onToggleExpand,
   onForceExpand,
-  onDeleteMeal
+  onDeleteMeal,
+  move
 }: MealRowProps) {
   const {
     fields: ingredients,
     append,
     remove,
-    replace
+    replace,
+    move: moveIngredient
   } = useFieldArray({
     control,
     name: `meals.${mealIndex}.ingredients`
@@ -69,7 +74,7 @@ export default function MealRow({
           {isExpanded ? <ChevronDown className='h-4 w-4' /> : <ChevronRight className='h-4 w-4' />}
         </TableCell>
 
-        <TableCell className='w-[30%] font-medium truncate'>
+        <TableCell className='w-[24%] font-medium truncate'>
           {isEditable ? (
             <FormField
               control={control}
@@ -96,15 +101,30 @@ export default function MealRow({
 
         <MacroCells macros={calculateMealMacros(liveIngredients)} />
 
-        <TableCell className='w-[6%] pr-4 text-right'>
+        <TableCell className='w-[12%] pr-4'>
           {isEditable && (
-            <RemoveButton
-              label='Delete meal'
-              onClick={e => {
-                e.stopPropagation();
-                onDeleteMeal();
-              }}
-            />
+            <div className='flex items-center justify-end'>
+              <MoveButtons
+                label={mealName || 'meal'}
+                canMoveUp={move.canMoveUp}
+                canMoveDown={move.canMoveDown}
+                onMoveUp={e => {
+                  e.stopPropagation();
+                  move.onMoveUp(e);
+                }}
+                onMoveDown={e => {
+                  e.stopPropagation();
+                  move.onMoveDown(e);
+                }}
+              />
+              <RemoveButton
+                label='Delete meal'
+                onClick={e => {
+                  e.stopPropagation();
+                  onDeleteMeal();
+                }}
+              />
+            </div>
           )}
         </TableCell>
       </TableRow>
@@ -128,6 +148,12 @@ export default function MealRow({
                       name={`meals.${mealIndex}.ingredients.${ingIndex}`}
                       isEditable={isEditable}
                       onRemove={() => remove(ingIndex)}
+                      move={{
+                        canMoveUp: ingIndex > 0,
+                        canMoveDown: ingIndex < ingredients.length - 1,
+                        onMoveUp: () => moveIngredient(ingIndex, ingIndex - 1),
+                        onMoveDown: () => moveIngredient(ingIndex, ingIndex + 1)
+                      }}
                     />
                   ))}
                 </TableBody>
