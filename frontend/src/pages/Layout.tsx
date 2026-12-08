@@ -22,8 +22,12 @@ export default function Layout() {
 
       <Outlet />
 
-      <footer className='mt-auto pt-8 flex items-center justify-center gap-3 text-xs text-muted-foreground'>
-        <ThemeToggle />v{import.meta.env.VITE_APP_VERSION ?? '0.0.0-dev'}
+      {/* Equal columns keep the gap between toggle and version on the centre line. */}
+      <footer className='mt-auto pt-8 grid grid-cols-2 items-center gap-3 text-xs text-muted-foreground'>
+        <div className='justify-self-end'>
+          <ThemeToggle />
+        </div>
+        <span>v{import.meta.env.VITE_APP_VERSION ?? '0.0.0-dev'}</span>
       </footer>
     </div>
   );

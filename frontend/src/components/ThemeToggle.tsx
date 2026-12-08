@@ -14,10 +14,10 @@ export default function ThemeToggle() {
 
   return (
     <Select value={theme} onValueChange={setTheme}>
-      <SelectTrigger size='sm' aria-label='Theme' className='text-xs'>
+      <SelectTrigger size='sm' aria-label='Theme' className='w-27 text-xs'>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent position='popper' align='end'>
         {options.map(({ value, label, Icon }) => (
           <SelectItem key={value} value={value}>
             <Icon />
