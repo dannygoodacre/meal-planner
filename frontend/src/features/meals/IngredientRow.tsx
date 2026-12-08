@@ -9,6 +9,7 @@ import RemoveButton from '@/components/RemoveButton';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { defaultQuantity, ingredientMacros, unitLabel } from '@/macros';
+import { cn } from '@/utils';
 
 import type { MoveButtonsProps } from '@/components/MoveButtons';
 import type { Food, IngredientFormData } from '@/types';
@@ -53,13 +54,16 @@ export default function IngredientRow({ name, isEditable, onRemove, move }: Ingr
 
   const unit = unitLabel(ingredient.food?.unit ?? 'Grams');
 
+  // In a meal plan the meal row has no Qty column and a wider actions column, so match its widths.
+  const inPlan = name.startsWith('meals.');
+
   return (
     <TableRow className='h-8'>
       <TableCell className='py-1 w-[6%]'>
         {isEditable && move && <MoveButtons label={ingredient.food?.name ?? 'ingredient'} {...move} />}
       </TableCell>
 
-      <TableCell className='py-2 font-medium w-[24%]'>
+      <TableCell className={cn('py-2 font-medium', inPlan ? 'w-[18%]' : 'w-[24%]')}>
         {isEditable ? (
           <FormField
             control={control}
@@ -112,7 +116,7 @@ export default function IngredientRow({ name, isEditable, onRemove, move }: Ingr
 
       <MacroCells macros={ingredientMacros(ingredient)} className='py-2' />
 
-      <TableCell className='py-1 w-[6%] pr-4 text-right'>
+      <TableCell className={cn('py-1 pr-4 text-right', inPlan ? 'w-[12%]' : 'w-[6%]')}>
         {isEditable && <RemoveButton label='Remove ingredient' onClick={onRemove} />}
       </TableCell>
     </TableRow>
