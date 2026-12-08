@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- Add a light, dark, and system theme picker (#28)
+
+- Reorder ingredients and meals (#29)
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
