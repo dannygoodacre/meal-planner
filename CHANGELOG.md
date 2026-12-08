@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- **Dark mode.** Pick Light, Dark, or System from the bottom of any page. System follows your device's setting, and your choice is remembered on each device.
+- **Put things in your order.** While editing, move ingredients up and down within a meal, and meals and their ingredients within a plan. The order you set is kept everywhere they appear, and Cancel puts it back. Existing meals and plans start in roughly the order you see today.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
