@@ -37,5 +37,6 @@ public sealed class DatabaseHealthCheckTests
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"Took {stopwatch.Elapsed}");
         Assert.Equal(HealthStatus.Unhealthy, report.Status);
         Assert.Null(report.Entries["database"].Description);
+        Assert.NotNull(report.Entries["database"].Exception);
     }
 }
