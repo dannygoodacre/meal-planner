@@ -30,7 +30,7 @@ export default function FormCard({
       className={cn(
         'w-full mx-auto',
         wide ? 'max-w-5xl' : 'max-w-xl',
-        embedded && 'rounded-none bg-transparent py-0 ring-0'
+        embedded && 'rounded-none bg-transparent py-0 ring-0 overflow-visible'
       )}
     >
       <CardHeader className={cn(embedded && 'px-0 pr-8')}>
