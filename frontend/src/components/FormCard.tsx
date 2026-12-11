@@ -33,7 +33,7 @@ export default function FormCard({
         embedded && 'rounded-none bg-transparent py-0 ring-0 overflow-visible'
       )}
     >
-      <CardHeader className={cn(embedded && 'px-0 pr-8')}>
+      <CardHeader className={cn(embedded && 'px-0')}>
         <CardTitle className='flex items-center gap-2 text-2xl font-bold min-w-0'>
           <Icon className='h-6 w-6 text-primary shrink-0' />
           {title}

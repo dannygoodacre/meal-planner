@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { getFood } from '@/api/food';
 import { foodSearchQuery } from '@/api/queryKeys';
 import SearchPopover, { ItemBadge, ItemSummary, SearchFooterAction } from '@/components/SearchPopover';
-import { Dialog, DialogContent, DialogHeader, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import AddNewFood from '@/features/food/AddNewFood';
 import { macroSummary, unitLabel } from '@/macros';
 import { showValidationErrorToast } from '@/toasts';
@@ -66,9 +66,14 @@ export default function FoodSearchPopover({
                     <SearchFooterAction>Add "{value}" as new food</SearchFooterAction>
                   </DialogTrigger>
 
-                  <DialogContent className='sm:max-w-120'>
-                    <DialogHeader />
-                    <AddNewFood embedded name={value} isNameEditable={false} onCreated={handleCreated} />
+                  <DialogContent className='sm:max-w-120' showCloseButton={false}>
+                    <AddNewFood
+                      embedded
+                      name={value}
+                      isNameEditable={false}
+                      onCreated={handleCreated}
+                      onCancel={() => setIsDialogOpen(false)}
+                    />
                   </DialogContent>
                 </Dialog>
               )

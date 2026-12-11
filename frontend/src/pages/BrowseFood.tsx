@@ -7,7 +7,7 @@ import BrowseTable, { EditCell, NameCell } from '@/components/BrowseTable';
 import FormCard from '@/components/FormCard';
 import { MacroCells, MacroHeaderCells } from '@/components/MacroColumns';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { TableCell, TableHead } from '@/components/ui/table';
 import AddNewFood from '@/features/food/AddNewFood';
 import UpdateFood from '@/features/food/UpdateFood';
@@ -63,15 +63,13 @@ export default function BrowseFoodPage() {
       />
 
       <Dialog open={isAdding} onOpenChange={setIsAdding}>
-        <DialogContent className='sm:max-w-120'>
-          <DialogHeader />
-          <AddNewFood embedded onCreated={() => setIsAdding(false)} />
+        <DialogContent className='sm:max-w-120' showCloseButton={false}>
+          <AddNewFood embedded onCreated={() => setIsAdding(false)} onCancel={() => setIsAdding(false)} />
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!editing} onOpenChange={open => !open && setEditing(null)}>
-        <DialogContent className='sm:max-w-120'>
-          <DialogHeader />
+        <DialogContent className='sm:max-w-120' showCloseButton={false}>
           {editing && (
             <UpdateFood
               key={editing.id}
