@@ -1,3 +1,5 @@
+import { useFormContext } from 'react-hook-form';
+
 import NumberInput from '@/components/NumberInput';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
@@ -9,6 +11,8 @@ interface NumberFormFieldProps<T extends FieldValues> {
   label: string;
   step?: number | string;
   disabled?: boolean;
+  /** Dependent field to re-validate when this one changes, if it is touched or already has an error. */
+  revalidates?: FieldPath<T>;
 }
 
 export default function NumberFormField<T extends FieldValues>({
@@ -16,8 +20,11 @@ export default function NumberFormField<T extends FieldValues>({
   name,
   label,
   step,
-  disabled = false
+  disabled = false,
+  revalidates
 }: NumberFormFieldProps<T>) {
+  const { trigger, getFieldState } = useFormContext<T>();
+
   return (
     <FormField
       control={control}
@@ -26,7 +33,21 @@ export default function NumberFormField<T extends FieldValues>({
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <NumberInput {...field} step={step} disabled={disabled} />
+            <NumberInput
+              {...field}
+              step={step}
+              disabled={disabled}
+              onChange={value => {
+                field.onChange(value);
+
+                if (revalidates) {
+                  const { isTouched, error } = getFieldState(revalidates);
+                  if (isTouched || error) {
+                    void trigger(revalidates);
+                  }
+                }
+              }}
+            />
           </FormControl>
           <FormMessage />
         </FormItem>
