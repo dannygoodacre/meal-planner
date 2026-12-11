@@ -19,9 +19,16 @@ interface UpdateFoodProps {
   startEditable?: boolean;
   onSaved?: () => void;
   onCancel?: () => void;
+  embedded?: boolean;
 }
 
-export default function UpdateFood({ initialState, startEditable = false, onSaved, onCancel }: UpdateFoodProps) {
+export default function UpdateFood({
+  initialState,
+  startEditable = false,
+  onSaved,
+  onCancel,
+  embedded
+}: UpdateFoodProps) {
   const [isEditable, setIsEditable] = useState(startEditable);
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [savedName, setSavedName] = useState(initialState.name);
@@ -62,6 +69,7 @@ export default function UpdateFood({ initialState, startEditable = false, onSave
         <FormCard
           icon={Carrot}
           title='Update food'
+          embedded={embedded}
           description='Update nutrition details'
           actions={
             <FormActions

@@ -18,9 +18,17 @@ interface AddNewFoodProps {
   name?: string;
   isNameEditable?: boolean;
   onCreated?: (id: string) => void;
+  onCancel?: () => void;
+  embedded?: boolean;
 }
 
-export default function AddNewFood({ name = '', isNameEditable = true, onCreated }: AddNewFoodProps) {
+export default function AddNewFood({
+  name = '',
+  isNameEditable = true,
+  onCreated,
+  onCancel,
+  embedded
+}: AddNewFoodProps) {
   const form = useFoodForm({
     name,
     unit: 'Grams',
@@ -66,8 +74,9 @@ export default function AddNewFood({ name = '', isNameEditable = true, onCreated
         <FormCard
           icon={Carrot}
           title='New food'
+          embedded={embedded}
           description='Enter nutrition details per reference quantity (e.g., per 100g)'
-          actions={<FormActions isEditable isPending={isPending} disabled={isDuplicate} />}
+          actions={<FormActions isEditable isPending={isPending} disabled={isDuplicate} onCancel={onCancel} />}
         >
           <FoodFormFields isNameEditable={isNameEditable} onDuplicateChange={setIsDuplicate} />
         </FormCard>
