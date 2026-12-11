@@ -68,7 +68,7 @@ export default function FoodSearchPopover({
 
                   <DialogContent className='sm:max-w-120'>
                     <DialogHeader />
-                    <AddNewFood name={value} isNameEditable={false} onCreated={handleCreated} />
+                    <AddNewFood embedded name={value} isNameEditable={false} onCreated={handleCreated} />
                   </DialogContent>
                 </Dialog>
               )

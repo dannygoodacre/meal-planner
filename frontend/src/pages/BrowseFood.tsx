@@ -65,7 +65,7 @@ export default function BrowseFoodPage() {
       <Dialog open={isAdding} onOpenChange={setIsAdding}>
         <DialogContent className='sm:max-w-120'>
           <DialogHeader />
-          <AddNewFood onCreated={() => setIsAdding(false)} />
+          <AddNewFood embedded onCreated={() => setIsAdding(false)} />
         </DialogContent>
       </Dialog>
 
@@ -77,6 +77,7 @@ export default function BrowseFoodPage() {
               key={editing.id}
               initialState={editing}
               startEditable
+              embedded
               onSaved={() => setEditing(null)}
               onCancel={() => setEditing(null)}
             />
