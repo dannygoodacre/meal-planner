@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, CheckCircle2, Search } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Search, X } from 'lucide-react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -30,11 +31,18 @@ export default function SearchCheck<T extends SearchableItem>({
   onMatchChange,
   excludeName
 }: SearchCheckProps<T>) {
-  const { control } = useFormContext<{ name: string }>();
+  const { control, setFocus } = useFormContext<{ name: string }>();
 
   const nameValue = useWatch({ control, name: 'name' }) || '';
 
   const debouncedName = useDebounce(nameValue);
+
+  const normalizedName = toNormalizedString(debouncedName);
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+
+  if (dismissedFor !== null && dismissedFor !== normalizedName) {
+    setDismissedFor(null);
+  }
 
   const { data, isFetching } = useQuery({
     ...searchQuery(debouncedName),
@@ -109,25 +117,43 @@ export default function SearchCheck<T extends SearchableItem>({
               </AlertDescription>
             </Alert>
           ) : data && filteredItems.length > 0 ? (
-            <Alert className='bg-amber-500/10 dark:bg-amber-500/5 border-amber-500/30 text-amber-700 dark:text-amber-400'>
-              <AlertCircle className='h-4 w-4 text-amber-600 dark:text-amber-400' />
+            dismissedFor === normalizedName ? null : (
+              <Alert className='bg-amber-500/10 dark:bg-amber-500/5 border-amber-500/30 text-amber-700 dark:text-amber-400'>
+                <AlertAction>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon-xs'
+                    aria-label='Dismiss warning'
+                    className='text-amber-700 hover:bg-amber-500/20 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-400'
+                    onClick={() => {
+                      setDismissedFor(normalizedName);
+                      setFocus('name');
+                    }}
+                  >
+                    <X />
+                  </Button>
+                </AlertAction>
 
-              <AlertTitle className='text-amber-700 dark:text-amber-300'>
-                {filteredItems.length > 1 ? 'Potential duplicates found' : 'Potential duplicate found'}
-              </AlertTitle>
+                <AlertCircle className='h-4 w-4 text-amber-600 dark:text-amber-400' />
 
-              <AlertDescription className='text-amber-700/90 dark:text-amber-400/80'>
-                <ul className='mt-2 space-y-2'>
-                  {filteredItems.slice(0, 3).map(item => (
-                    <li key={item.id} className='overflow-hidden bg-background/60 rounded border border-amber-500/20'>
-                      <div className='flex justify-between items-center p-2'>
-                        <span className='text-xs font-bold text-amber-700'>{item.name}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </AlertDescription>
-            </Alert>
+                <AlertTitle className='text-amber-700 dark:text-amber-300'>
+                  {filteredItems.length > 1 ? 'Potential duplicates found' : 'Potential duplicate found'}
+                </AlertTitle>
+
+                <AlertDescription className='text-amber-700/90 dark:text-amber-400/80'>
+                  <ul className='mt-2 space-y-2'>
+                    {filteredItems.slice(0, 3).map(item => (
+                      <li key={item.id} className='overflow-hidden bg-background/60 rounded border border-amber-500/20'>
+                        <div className='flex justify-between items-center p-2'>
+                          <span className='text-xs font-bold text-amber-700'>{item.name}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </AlertDescription>
+              </Alert>
+            )
           ) : !isFetching ? (
             <Alert className='bg-emerald-500/10 dark:bg-emerald-500/5 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'>
               <CheckCircle2 className='h-4 w-4 text-emerald-600 dark:text-emerald-400' />
