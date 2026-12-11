@@ -13,10 +13,10 @@ public sealed class DatabaseHealthCheck(ApplicationContext context) : IHealthChe
                 ? HealthCheckResult.Healthy()
                 : HealthCheckResult.Unhealthy();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // No exception or description in the result, so connection details can't leak.
-            return HealthCheckResult.Unhealthy();
+            // The exception is only logged; the default response writer sends just the status.
+            return HealthCheckResult.Unhealthy(exception: ex);
         }
     }
 }
