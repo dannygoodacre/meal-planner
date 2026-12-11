@@ -76,7 +76,13 @@ export default function FoodFormFields({
       <NumberFormField control={control} name='protein' label='Protein (g)' disabled={readOnly} />
 
       <div className='space-y-2'>
-        <NumberFormField control={control} name='carbohydrates' label='Carbohydrates (g)' disabled={readOnly} />
+        <NumberFormField
+          control={control}
+          name='carbohydrates'
+          label='Carbohydrates (g)'
+          revalidates='sugar'
+          disabled={readOnly}
+        />
 
         <div className='pl-6 border-l-2 border-muted'>
           <NumberFormField control={control} name='sugar' label='Of which sugars (g)' disabled={readOnly} />
@@ -84,7 +90,7 @@ export default function FoodFormFields({
       </div>
 
       <div className='space-y-2'>
-        <NumberFormField control={control} name='fat' label='Fat (g)' disabled={readOnly} />
+        <NumberFormField control={control} name='fat' label='Fat (g)' revalidates='saturatedFat' disabled={readOnly} />
 
         <div className='pl-6 border-l-2 border-muted'>
           <NumberFormField control={control} name='saturatedFat' label='Of which saturates (g)' disabled={readOnly} />
