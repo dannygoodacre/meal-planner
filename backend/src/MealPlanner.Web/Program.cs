@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using MealPlanner.Application;
 using MealPlanner.Data;
+using MealPlanner.Web.Health;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -23,6 +24,8 @@ public sealed class Program
             });
 
         builder.Services.AddOpenApi();
+
+        builder.Services.AddDatabaseHealthCheck();
 
         builder.Services.AddResponseCompression();
 
@@ -49,6 +52,8 @@ public sealed class Program
         }
 
         app.MapControllers();
+
+        app.MapHealthChecks("/api/health");
 
         if (app.Environment.IsDevelopment())
         {

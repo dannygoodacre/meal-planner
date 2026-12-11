@@ -51,7 +51,7 @@ tag=${2:-}
 exec 9>"/run/meal-planner-deploy-$env.lock"
 flock 9
 cd /srv/meal-planner
-MEAL_PLANNER_VERSION=$tag docker compose -p "meal-planner-$env" --env-file "$env/.env" up -d --pull always
+MEAL_PLANNER_VERSION=$tag docker compose -p "meal-planner-$env" --env-file "$env/.env" up -d --pull always --wait --wait-timeout 120
 EOF
 chown root:root /usr/local/sbin/meal-planner-deploy
 chmod 755 /usr/local/sbin/meal-planner-deploy

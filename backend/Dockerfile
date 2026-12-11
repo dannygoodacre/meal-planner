@@ -31,6 +31,11 @@ WORKDIR /app
 COPY --from=backend-builder /app/publish .
 COPY --from=frontend-builder /src/frontend/dist ./wwwroot
 
+# For the compose healthcheck: the base image (Ubuntu) has neither curl nor wget.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 USER $APP_UID
 EXPOSE 8080
 
