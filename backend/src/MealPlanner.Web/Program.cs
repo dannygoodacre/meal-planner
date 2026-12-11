@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using MealPlanner.Application;
 using MealPlanner.Data;
+using MealPlanner.Web.Health;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -23,6 +24,9 @@ public sealed class Program
             });
 
         builder.Services.AddOpenApi();
+
+        // The timeout stops an unreachable database holding the request for Npgsql's longer connect timeout.
+        builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", timeout: TimeSpan.FromSeconds(3));
 
         builder.Services.AddResponseCompression();
 
@@ -49,6 +53,8 @@ public sealed class Program
         }
 
         app.MapControllers();
+
+        app.MapHealthChecks("/api/health");
 
         if (app.Environment.IsDevelopment())
         {
