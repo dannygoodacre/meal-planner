@@ -1,7 +1,8 @@
 using System.Diagnostics;
 using MealPlanner.Data;
 using MealPlanner.Web.Health;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace MealPlanner.IntegrationTests;
@@ -10,27 +11,31 @@ namespace MealPlanner.IntegrationTests;
 public sealed class DatabaseHealthCheckTests
 {
     [Fact]
-    public async Task CheckHealth_WhenDatabaseIsUnreachable_ReturnsUnhealthyQuickly()
+    public async Task CheckHealth_WhenDatabaseIsUnreachable_ReturnsUnhealthyWithinTheRegisteredTimeout()
     {
         // Arrange
-        // A non-routable address, so the connection attempt hangs until the 1 second connect timeout.
-        DbContextOptions<ApplicationContext> options = new DbContextOptionsBuilder<ApplicationContext>()
-            .UseNpgsql("Host=10.255.255.1;Port=5432;Database=x;Username=x;Password=secret;Timeout=1")
-            .Options;
+        // TEST-NET-1 (RFC 5737) never answers, and with no Timeout= Npgsql would wait 15 s, so only the registered timeout ends it.
+        IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:DefaultConnection"] = "Host=192.0.2.1;Port=5432;Database=x;Username=x;Password=secret"
+            })
+            .Build();
 
-        await using ApplicationContext context = new(options);
-
-        var check = new DatabaseHealthCheck(context);
+        await using ServiceProvider provider = new ServiceCollection()
+            .AddLogging()
+            .AddData(configuration)
+            .AddDatabaseHealthCheck()
+            .BuildServiceProvider();
 
         var stopwatch = Stopwatch.StartNew();
 
         // Act
-        HealthCheckResult result = await check.CheckHealthAsync(new HealthCheckContext(), TestContext.Current.CancellationToken);
+        HealthReport report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5));
-        Assert.Equal(HealthStatus.Unhealthy, result.Status);
-        Assert.Null(result.Description);
-        Assert.Null(result.Exception);
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"Took {stopwatch.Elapsed}");
+        Assert.Equal(HealthStatus.Unhealthy, report.Status);
+        Assert.Null(report.Entries["database"].Description);
     }
 }

@@ -25,8 +25,7 @@ public sealed class Program
 
         builder.Services.AddOpenApi();
 
-        // The timeout stops an unreachable database holding the request for Npgsql's longer connect timeout.
-        builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", timeout: TimeSpan.FromSeconds(3));
+        builder.Services.AddDatabaseHealthCheck();
 
         builder.Services.AddResponseCompression();
 
